@@ -1,0 +1,20 @@
+//@version=6
+strategy("TT 1 Bar Positive", overlay=true, use_bar_magnifier = true )
+
+var stoploss = 0.0
+plotArrow = false
+
+if hour(time, "UTC-5") == 9 and minute(time) == 30  
+    plotArrow := true
+
+    if strategy.position_size == 0 and close < open
+        
+        strategy.entry("Short ORB", direction = strategy.short, qty = 1, stop = low, oca_name = "orb", oca_type = strategy.oca.cancel)
+        strategy.exit("Exit Short Orb", from_entry = "Short ORB", qty = 1, profit = 40, loss = 20 )
+
+
+
+
+
+     
+plotshape(plotArrow ? close : na, style = shape.triangleup, location = location.belowbar)

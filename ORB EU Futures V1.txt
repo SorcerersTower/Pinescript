@@ -1,0 +1,23 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © WhiteWizard
+
+//@version=6
+strategy("ORB *", overlay=true, use_bar_magnifier = true )
+
+var stoploss = 0.0
+plotArrow = false
+
+if hour(time, "UTC+1") == 9 and minute(time) == 00  
+    plotArrow := true
+
+    if strategy.position_size == 0
+        stopLossTicks = (high+syminfo.mintick*2 - low) / 0.25
+        log.info("stoploss {0}", stopLossTicks)
+    
+        strategy.entry("Short ORB", direction = strategy.short, qty = 1, stop = low - syminfo.mintick*2, oca_name = "orb", oca_type = strategy.oca.cancel)
+        strategy.exit("Exit Short Orb", from_entry = "Short ORB", qty = 1, profit = 20, loss = 10 )
+
+        strategy.entry("Long ORB", direction = strategy.long, qty = 1, stop = high + syminfo.mintick*2, oca_name = "orb", oca_type = strategy.oca.cancel)
+        strategy.exit("Exit Long Orb", from_entry = "Long ORB", qty = 1, profit = 20, loss = 10 )
+     
+plotshape(plotArrow ? close : na, style = shape.triangleup, location = location.belowbar)

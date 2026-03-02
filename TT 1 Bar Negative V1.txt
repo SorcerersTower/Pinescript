@@ -1,0 +1,25 @@
+//@version=6
+strategy("TT 1 Bar Negative", overlay=true, use_bar_magnifier = true )
+var isEuStart = false
+
+var stoploss = 0.0
+plotArrow = false
+
+var timezone = isEuStart ? "UTC+1":"UTC-5"
+
+if hour(time, timezone) == 9 and minute(time) == 00  
+    plotArrow := true
+
+    if strategy.position_size == 0 and close < open
+        
+        strategy.entry("Short ORB", direction = strategy.short, qty = 1, limit = high, oca_name = "orb", oca_type = strategy.oca.cancel)
+        strategy.exit("Exit Short Orb", from_entry = "Short ORB", qty = 1, profit = 40, loss = 20 )
+
+        strategy.entry("Long ORB", direction = strategy.long, qty = 1, limit = low, oca_name = "orb", oca_type = strategy.oca.cancel)
+        strategy.exit("Exit Long Orb", from_entry = "Long ORB", qty = 1, profit = 40, loss = 20 )
+
+
+
+
+     
+plotshape(plotArrow ? close : na, style = shape.triangleup, location = location.belowbar)

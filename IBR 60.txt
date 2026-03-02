@@ -1,0 +1,30 @@
+//@version=6
+strategy("IBR_60", overlay=true, use_bar_magnifier = true )
+
+var barsSinceOrder = 0
+var stoploss = 20
+plotArrow = false
+highestHigh = ta.highest(high, 12)
+lowestLow = ta.lowest(low, 12)
+
+if hour(time, "UTC-5") == 10 and minute(time) == 25  
+    plotArrow := true
+
+    log.info("highest high {0}  lowest low {1}", highestHigh, lowestLow)
+        
+    strategy.entry("Short ORB", direction = strategy.short, qty = 1, stop = lowestLow - syminfo.mintick*2, oca_name = "orb", oca_type = strategy.oca.cancel)
+    strategy.exit("Exit Short Orb", from_entry = "Short ORB", qty = 1, profit = 40, loss = stoploss )
+
+    strategy.entry("Long ORB", direction = strategy.long, qty = 1, stop = highestHigh + syminfo.mintick*2, oca_name = "orb", oca_type = strategy.oca.cancel)
+    strategy.exit("Exit Long Orb", from_entry = "Long ORB", qty = 1, profit = 40, loss = stoploss )
+
+    barsSinceOrder := 1
+ 
+if strategy.position_size == 0
+    if barsSinceOrder > 5
+        strategy.cancel_all()
+    if barsSinceOrder > 0
+        barsSinceOrder += 1
+    
+
+plotshape(plotArrow ? close : na, style = shape.triangleup, location = location.belowbar)
